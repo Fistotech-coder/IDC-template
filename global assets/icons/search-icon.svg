@@ -1,0 +1,18 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_d_23_2361)">
+<rect x="4" y="2" width="56" height="56" rx="28" fill="white" shape-rendering="crispEdges"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M30.5 20C29.1446 20.0001 27.8089 20.3244 26.6043 20.9457C25.3997 21.567 24.3611 22.4674 23.5752 23.5718C22.7894 24.6761 22.279 25.9523 22.0867 27.294C21.8944 28.6357 22.0258 30.004 22.4698 31.2846C22.9138 32.5652 23.6576 33.7211 24.6392 34.6557C25.6208 35.5904 26.8117 36.2768 28.1125 36.6576C29.4133 37.0384 30.7863 37.1026 32.117 36.8449C33.4477 36.5872 34.6974 36.015 35.762 35.176L39.414 38.828C39.6026 39.0102 39.8552 39.111 40.1174 39.1087C40.3796 39.1064 40.6304 39.0012 40.8158 38.8158C41.0012 38.6304 41.1064 38.3796 41.1087 38.1174C41.111 37.8552 41.0102 37.6026 40.828 37.414L37.176 33.762C38.164 32.5086 38.7792 31.0024 38.9511 29.4157C39.123 27.8291 38.8448 26.226 38.1482 24.7901C37.4517 23.3542 36.3649 22.1434 35.0123 21.2962C33.6597 20.4491 32.096 19.9999 30.5 20ZM24 28.5C24 26.7761 24.6848 25.1228 25.9038 23.9038C27.1228 22.6848 28.7761 22 30.5 22C32.2239 22 33.8772 22.6848 35.0962 23.9038C36.3152 25.1228 37 26.7761 37 28.5C37 30.2239 36.3152 31.8772 35.0962 33.0962C33.8772 34.3152 32.2239 35 30.5 35C28.7761 35 27.1228 34.3152 25.9038 33.0962C24.6848 31.8772 24 30.2239 24 28.5Z" fill="black"/>
+</g>
+<defs>
+<filter id="filter0_d_23_2361" x="0" y="0" width="64" height="64" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="2"/>
+<feGaussianBlur stdDeviation="2"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_23_2361"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_23_2361" result="shape"/>
+</filter>
+</defs>
+</svg>
