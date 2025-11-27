@@ -399,7 +399,7 @@
 #shareInput {
     flex: 1 1 auto;
     padding: 7px 10px;
-    font-size: 1em;
+    /* font-size: 1em; */
     background: #f5f5f5;
     /* light grey background */
     border: 1.5px solid #0f2f1d;
@@ -495,8 +495,8 @@
 
 .home-button {
     position: fixed;
-    width: 3vw;
-    height: 3vw;
+    width: 2vw;
+    height: 2vw;
     right: 2%;
     top: 2%;
     padding: 0.43vw;
@@ -1526,10 +1526,10 @@
 .toc-floating1 {
     position: fixed;
     bottom: 9.25%;
-    left: 2%;
+    /* left: 2%; */
     /* transform: translate(-50%); */
     /* min-width: 228px; */
-    width: 96%;
+    width: auto;
     /* background: #fff; */
     padding: 23px 22px 17px 22px;
     border-radius: 18px;
@@ -1714,11 +1714,11 @@
 .zoom-control-container {
     position: absolute;
    /* top: -5%; */
-    left: 70%;
+    left: 61%;
     transform: translateX(-50%);
     display: flex;
     align-items: center;
-    gap: 12px;
+    /* gap: 12px; */
     /* background: rgba(40, 40, 40, 0.95); */
     padding: 12px 20px;
     /* border-radius: 50px; */
@@ -1804,7 +1804,7 @@
 /* Zoom Percentage Display */
 .zoom-percentage {
     color: white;
-    font-size: 14px;
+    font-size: 1vw;
     font-weight: 600;
     min-width: 45px;
     text-align: center;
@@ -1838,20 +1838,21 @@
 /* Auto Play Control Bar */
 .autoplay-control-bar {
     position: absolute;
-    top: 20%;
-    left: 38%;
+    top: 40%;
+    right: 45%;
     width: 20vw;
     min-width: 250px;
     display: flex;
-    align-items: center;
+    /* align-items: center; */
     gap: 12px;
     z-index: 900;
+    /* transform: translate(-50%); */
 }
 
 /* Play/Pause Button */
 .autoplay-btn {
-    width: 32px;
-    height: 32px;
+    /* width: 32px; */
+    /* height: 32px; */
     border-radius: 50%;
     background: transparent;
     border: none;
@@ -1862,6 +1863,9 @@
     cursor: pointer;
     transition: all 0.3s ease;
     flex-shrink: 0;
+    position: absolute;
+    top: -100%;
+    left: -15%;
 }
 
 .autoplay-btn:hover {
@@ -1896,10 +1900,10 @@
     top: 0;
     height: 100%;
     width: 0%;
-    background: #3b82f6; /* Blue fill */
+    background: #105D97; /* Blue fill */
     border-radius: 3px;
     pointer-events: none;
-    transition: width 0.05s linear;
+    /* transition: width 0.05s linear; */
 }
 
 /* Progress Thumb (Draggable Circle) */
@@ -1910,8 +1914,8 @@
     transform: translate(-50%, -50%);
     width: 16px;
     height: 16px;
-    background: #3b82f6;
-    border: 2px solid white;
+    background: #105D97;
+    /* border: 2px solid white; */
     border-radius: 50%;
     cursor: grab;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
@@ -1935,3 +1939,5 @@
         min-width: unset;
     }
 }
+
+

@@ -272,7 +272,7 @@ document.addEventListener('keydown', function (e) {
         const copiedMsg = document.getElementById('copiedMsg');
 
         // Set link
-        shareInput.value = window.location.href;
+        shareInput.value = window.top.location.href;
 
         // Open modal
         shareBtn.addEventListener('click', () => {
@@ -314,6 +314,12 @@ document.addEventListener('keydown', function (e) {
             window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
         });
 
+        // LinkedIn Share
+document.getElementById('linkedInBtn').addEventListener('click', () => {
+    const url = encodeURIComponent(shareInput.value);
+    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, '_blank');
+});
+
         // document.getElementById('gmailBtn').addEventListener('click', () => {
         //     const url = encodeURIComponent(shareInput.value);
         //     window.open(`mailto:?subject=Check this out&body=${url}`, '_blank');
@@ -324,9 +330,35 @@ document.addEventListener('keydown', function (e) {
         //     window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, '_blank');
         // });
 
-        document.getElementById('instagramBtn').addEventListener('click', () => {
-            alert('Instagram sharing requires the app. Copy the link and share it manually.');
-        });
+        // document.getElementById('instagramBtn').addEventListener('click', () => {
+        //     alert('Instagram sharing requires the app. Copy the link and share it manually.');
+        // });
+
+//         document.getElementById('instagramBtn').addEventListener('click', () => {
+//     const url = encodeURIComponent(shareInput.value);
+//     window.location.href = `intent://share?text=${url}#Intent;scheme=instagram;package=com.instagram.android;end`;
+// });
+
+// document.getElementById('instagramBtn').addEventListener('click', () => {
+//     const liveURL = encodeURIComponent(shareInput.value); // your LIVE URL here
+//     window.open(`https://www.instagram.com/?url=${liveURL}`, "_blank");
+// });
+
+// document.getElementById('instagramBtn').addEventListener('click', () => {
+
+//     const link = shareInput.value;
+
+//     // Copy the link automatically
+//     navigator.clipboard.writeText(link).then(() => {
+
+//         // Try opening Instagram app
+//         window.location.href = "instagram://app";
+
+//         // Notify user
+//         alert("Link copied! Open Instagram and paste it into your post or story.");
+//     });
+// });
+
 
         // Close on Escape
         document.addEventListener('keydown', (e) => {
@@ -590,7 +622,7 @@ function applyZoom(zoomLevel) {
 
 // Zoom In
 zoomInBtn.addEventListener('click', function() {
-    if (currentZoom < 150) {
+    if (currentZoom < 120) {
         currentZoom += 10;
         applyZoom(currentZoom);
     }
@@ -598,7 +630,7 @@ zoomInBtn.addEventListener('click', function() {
 
 // Zoom Out
 zoomOutBtn.addEventListener('click', function() {
-    if (currentZoom > 50) {
+    if (currentZoom > 80) {
         currentZoom -= 10;
         applyZoom(currentZoom);
     }
@@ -616,13 +648,13 @@ document.addEventListener('wheel', function(e) {
         
         if (e.deltaY < 0) {
             // Scroll up - zoom in
-            if (currentZoom < 150) {
+            if (currentZoom < 120) {
                 currentZoom += 5;
                 applyZoom(currentZoom);
             }
         } else {
             // Scroll down - zoom out
-            if (currentZoom > 50) {
+            if (currentZoom > 80) {
                 currentZoom -= 5;
                 applyZoom(currentZoom);
             }
@@ -635,7 +667,7 @@ document.addEventListener('keydown', function(e) {
     // Ctrl/Cmd + Plus for zoom in
     if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '=')) {
         e.preventDefault();
-        if (currentZoom < 150) {
+        if (currentZoom < 120) {
             currentZoom += 10;
             applyZoom(currentZoom);
         }
@@ -644,7 +676,7 @@ document.addEventListener('keydown', function(e) {
     // Ctrl/Cmd + Minus for zoom out
     if ((e.ctrlKey || e.metaKey) && e.key === '-') {
         e.preventDefault();
-        if (currentZoom > 50) {
+        if (currentZoom > 80) {
             currentZoom -= 10;
             applyZoom(currentZoom);
         }
@@ -675,7 +707,7 @@ const autoPlayThumb = document.getElementById('autoPlayThumb');
 const progressContainer = document.querySelector('.autoplay-progress-container');
 
 let isAutoPlaying = false;
-let progressInterval = null;
+let animationFrameId = null;
 let currentProgress = 0;
 const pageWaitTime = 2000;
 let totalPages = 0;
@@ -688,27 +720,39 @@ let isDragging = false;
 $(document).ready(function() {
     totalPages = $('#flipbook').turn ? $('#flipbook').turn('pages') : 12;
     const currentPage = $('#flipbook').turn('page') || 1;
-    currentProgress = ((currentPage - 1) / totalPages) * 100;
+    currentProgress = getProgressFromPage(currentPage);
     updateProgressBar(currentProgress);
+    pausedTime = (currentProgress / 100) * getDuration();
+    elapsedTime = pausedTime;
 });
 
-// Update progress bar and thumb position
+function getDuration() {
+    const effectivePages = totalPages > 1 ? totalPages - 1 : 1;
+    return effectivePages * pageWaitTime;
+}
+
+function getProgressFromPage(page) {
+    if (totalPages <= 1) return 100;
+    return ((page - 1) / (totalPages - 1)) * 100;
+}
+
 function updateProgressBar(percentage) {
     const clampedPercentage = Math.min(Math.max(percentage, 0), 100);
     autoPlayProgressFill.style.width = `${clampedPercentage}%`;
     autoPlayThumb.style.left = `${clampedPercentage}%`;
 }
 
-// Smooth progress animation
+// ✅ FIXED: Recursive requestAnimationFrame
 function animateProgress() {
-    if (isDragging) return; // Don't update if user is dragging
+    if (!isAutoPlaying) return; // Stop if not playing
     
     const currentTime = Date.now();
     elapsedTime = pausedTime + (currentTime - startTime);
-    
-    const totalDuration = totalPages * pageWaitTime;
+    const totalDuration = getDuration();
+
     currentProgress = (elapsedTime / totalDuration) * 100;
-    
+    if (currentProgress > 100) currentProgress = 100;
+
     updateProgressBar(currentProgress);
     
     const targetPage = Math.min(Math.floor(elapsedTime / pageWaitTime) + 1, totalPages);
@@ -718,35 +762,47 @@ function animateProgress() {
         $('#flipbook').turn('page', targetPage);
     }
     
-    if (currentProgress >= 100 || targetPage >= totalPages) {
+    if (currentProgress >= 100) {
+        if ($('#flipbook').turn('page') !== totalPages) {
+             $('#flipbook').turn('page', totalPages);
+        }
         stopAutoPlay();
+        updateProgressBar(100);
+        return; // Exit loop
     }
+    
+    // ✅ Continue animation - this is the key recursive call
+    animationFrameId = requestAnimationFrame(animateProgress);
 }
 
-// Start auto play
 function startAutoPlay() {
+    if (currentProgress >= 100) {
+        $('#flipbook').turn('page', 1);
+        currentProgress = 0;
+        elapsedTime = 0;
+        pausedTime = 0;
+    }
+
     isAutoPlaying = true;
     autoPlayBtn.classList.add('playing');
     playIcon.classList.add('hidden');
     pauseIcon.classList.remove('hidden');
     
-    const currentPage = $('#flipbook').turn('page') || 1;
     startTime = Date.now();
-    pausedTime = (currentPage - 1) * pageWaitTime;
     
-    progressInterval = setInterval(animateProgress, 16);
+    // ✅ Start the animation loop
+    animationFrameId = requestAnimationFrame(animateProgress);
 }
 
-// Stop auto play
 function stopAutoPlay() {
     isAutoPlaying = false;
     autoPlayBtn.classList.remove('playing');
     playIcon.classList.remove('hidden');
     pauseIcon.classList.add('hidden');
-    
-    if (progressInterval) {
-        clearInterval(progressInterval);
-        progressInterval = null;
+        
+    if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
     }
     
     pausedTime = elapsedTime;
@@ -781,9 +837,9 @@ document.addEventListener('mousemove', function(e) {
     currentProgress = Math.min(Math.max(percentage, 0), 100);
     updateProgressBar(currentProgress);
     
-    // Update page based on progress
-    const targetPage = Math.max(1, Math.ceil((currentProgress / 100) * totalPages));
-    if ($('#flipbook').turn) {
+    const targetPage = Math.max(1, Math.min(Math.ceil((currentProgress / 100) * totalPages), totalPages));
+    
+    if ($('#flipbook').turn && $('#flipbook').turn('page') !== targetPage) {
         $('#flipbook').turn('page', targetPage);
     }
 });
@@ -791,7 +847,7 @@ document.addEventListener('mousemove', function(e) {
 document.addEventListener('mouseup', function() {
     if (isDragging) {
         isDragging = false;
-        pausedTime = (currentProgress / 100) * totalPages * pageWaitTime;
+        pausedTime = (currentProgress / 100) * getDuration();
         elapsedTime = pausedTime;
     }
 });
@@ -807,12 +863,12 @@ progressContainer.addEventListener('click', function(e) {
     currentProgress = Math.min(Math.max(percentage, 0), 100);
     updateProgressBar(currentProgress);
     
-    const targetPage = Math.max(1, Math.ceil((currentProgress / 100) * totalPages));
+    const targetPage = Math.max(1, Math.min(Math.ceil((currentProgress / 100) * totalPages), totalPages));
     if ($('#flipbook').turn) {
         $('#flipbook').turn('page', targetPage);
     }
     
-    pausedTime = (currentProgress / 100) * totalPages * pageWaitTime;
+    pausedTime = (currentProgress / 100) * getDuration();
     elapsedTime = pausedTime;
     
     if (isAutoPlaying) {
@@ -837,33 +893,146 @@ $('#flipbook').bind('turned', function(event, page) {
         }
     }
     
-    updateActiveThumbnail(page);
+    if(typeof updateActiveThumbnail === 'function') {
+        updateActiveThumbnail(page);
+    }
     
     if (!isAutoPlaying && !isDragging) {
-        currentProgress = ((page - 1) / totalPages) * 100;
-        elapsedTime = (page - 1) * pageWaitTime;
-        pausedTime = elapsedTime;
-        updateProgressBar(currentProgress);
-    }
-});
-
-// Keyboard shortcuts
-document.addEventListener('keydown', function(e) {
-    if (e.code === 'Space' && e.target.tagName !== 'INPUT') {
-        e.preventDefault();
-        if (isAutoPlaying) {
-            stopAutoPlay();
-        } else {
-            startAutoPlay();
+        const idealPageProgress = getProgressFromPage(page);
+        const diff = Math.abs(currentProgress - idealPageProgress);
+        
+        if (diff > (100 / totalPages) / 2) {
+            currentProgress = idealPageProgress;
+            updateProgressBar(currentProgress);
+            pausedTime = (currentProgress / 100) * getDuration();
+            elapsedTime = pausedTime;
         }
     }
-    
-    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && isAutoPlaying) {
-        stopAutoPlay();
-    }
 });
 
-// Initialize
-updateProgressBar(0);
-
 // */*************************************autoplay flipbook code end************************************ */
+
+
+// ***********************************download code start******************************************
+
+const downloadBtn = document.getElementById("download-btn");
+const downloadPopup = document.getElementById("downloadPopup");
+
+downloadBtn.addEventListener("click", () => {
+
+    // 1. Show notification popup
+    downloadPopup.classList.remove("hidden");
+    setTimeout(() => {
+        downloadPopup.classList.add("opacity-100");
+    }, 10);
+
+    // 2. Auto-hide popup after 2 seconds
+    setTimeout(() => {
+        downloadPopup.classList.remove("opacity-100");
+        setTimeout(() => downloadPopup.classList.add("hidden"), 300);
+    }, 2000);
+
+    // 3. Trigger PDF download
+    const link = document.createElement("a");
+    link.href = "../global assets/500ml Round.pdf";   // <<-- put your PDF file path
+    link.download = "Bestomech-IDC.pdf";                 // <<-- filename user will download
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+});
+// ***********************************download code end******************************************
+
+
+const leftArrow = document.getElementById("leftArrow");
+const rightArrow = document.getElementById("rightArrow");
+
+// ---- Arrow Click Navigation (Front / Last) ----
+leftArrow.addEventListener("click", () => {
+    $("#flipbook").turn("page", 1);       // ⬅ Jump to FIRST PAGE
+});
+
+rightArrow.addEventListener("click", () => {
+    const totalPages = $("#flipbook").turn("pages");
+    $("#flipbook").turn("page", totalPages);   // ⬅ Jump to LAST PAGE
+});
+
+
+// ---- Show / Hide Arrows Based on Page ----
+function updateArrows(page) {
+
+    // ❌ If autoplay is running → always hide arrows
+    if (isAutoPlaying) {
+        leftArrow.classList.add("hidden");
+        rightArrow.classList.add("hidden");
+        return; 
+    }else{
+         leftArrow.classList.remove("hidden");
+        rightArrow.classList.remove("hidden");
+    }
+
+    // ✅ Autoplay OFF → normal behavior
+    const totalPages = $("#flipbook").turn("pages");
+
+    if (page === 1) {
+        leftArrow.classList.add("hidden");
+        rightArrow.classList.remove("hidden");
+    }
+    else if (page === totalPages) {
+        leftArrow.classList.remove("hidden");
+        rightArrow.classList.add("hidden");
+    }
+    else {
+        leftArrow.classList.remove("hidden");
+        rightArrow.classList.remove("hidden");
+    }
+}
+
+$('#flipbook').bind('turned', function (event, page, view) {
+
+    updateArrows(page);   // ⬅ ADD THIS HERE (IMPORTANT)
+
+    // (Your existing code)
+    const totalPages = $('#flipbook').turn('pages');
+    const pageNoElement = document.getElementById('page-no');
+
+    if (pageNoElement) {
+        if (page === 1) {
+            pageNoElement.textContent = `1 / ${totalPages}`;
+        } else if (page === totalPages) {
+            pageNoElement.textContent = `${totalPages} / ${totalPages}`;
+        } else if (page % 2 === 0) {
+            pageNoElement.textContent = `${page}-${page + 1} / ${totalPages}`;
+        } else {
+            pageNoElement.textContent = `${page - 1}-${page} / ${totalPages}`;
+        }
+    }
+
+    updateActiveThumbnail(page);
+});
+
+
+
+function refreshArrows() {
+    if (isAutoPlaying) {
+        leftArrow.classList.add("hidden");
+        rightArrow.classList.add("hidden");
+        return;
+    }
+
+    const page = $('#flipbook').turn('page');
+    const totalPages = $('#flipbook').turn('pages');
+
+    // Normal arrow rules when NOT autoplaying
+    if (page === 1) {
+        leftArrow.classList.add("hidden");
+        rightArrow.classList.remove("hidden");
+    } 
+    else if (page === totalPages) {
+        leftArrow.classList.remove("hidden");
+        rightArrow.classList.add("hidden");
+    } 
+    else {
+        leftArrow.classList.remove("hidden");
+        rightArrow.classList.remove("hidden");
+    }
+}
